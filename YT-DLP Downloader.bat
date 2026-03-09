@@ -23,14 +23,16 @@ echo 1. Download Audio/Video
 echo 2. Update yt-dlp.exe
 echo 3. Update FFmpeg tools
 echo 4. Python / Node Setup
-echo 5. Exit
+echo 5. Update this script from GitHub
+echo 6. Exit
 set /p choice="> "
 
 if "%choice%"=="1" goto download
 if "%choice%"=="2" call :update_yt_dlp & goto mainmenu
 if "%choice%"=="3" call :check_ffmpeg & goto mainmenu
 if "%choice%"=="4" call :python_node_menu & goto mainmenu
-if "%choice%"=="5" goto end
+if "%choice%"=="5" call :update_script & goto mainmenu
+if "%choice%"=="6" goto end
 echo Invalid choice.
 pause
 goto mainmenu
@@ -302,6 +304,28 @@ msiexec /i "%node_installer%" /quiet /qn /norestart
 del "%node_installer%"
 
 echo Node.js installed.
+pause
+goto :eof
+
+:update_script
+cls
+echo Updating batch script from GitHub...
+
+set "script_url=https://raw.githubusercontent.com/BluPenDragon/YT-DLP-bat-script/main/YT-DLP Downloader.bat"
+set "temp_file=%basefolder%\yt-dlp-script-new.bat"
+
+powershell -Command "Invoke-WebRequest -Uri '%script_url%' -OutFile '%temp_file%' -UseBasicParsing"
+
+if exist "%temp_file%" (
+    echo Update downloaded.
+    echo Backing up current script as yt-dlp-script-old.bat
+    copy /Y "%~f0" "%basefolder%\yt-dlp-script-old.bat"
+    move /Y "%temp_file%" "%~f0"
+    echo Update applied! Please restart the script.
+) else (
+    echo Failed to download update. Check internet connection.
+)
+
 pause
 goto :eof
 
